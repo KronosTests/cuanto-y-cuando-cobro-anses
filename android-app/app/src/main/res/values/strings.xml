@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cuándo y Cuánto Cobro</string>
+    <string name="widget_name">Cuándo y Cuánto Cobro (ANSES)</string>
+    <string name="widget_description">Muestra tu próxima fecha de cobro y monto estimado de jubilación o pensión.</string>
+</resources>

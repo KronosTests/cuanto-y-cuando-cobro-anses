@@ -1,0 +1,19 @@
+# Credenciales locales para subir a la cuenta de GitHub elegida (NO se sube a git)
+github_credentials.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Android / Gradle
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+*.iml
+.idea/
+*.keystore
+*.jks

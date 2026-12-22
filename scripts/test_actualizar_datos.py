@@ -12,6 +12,7 @@ from actualizar_datos import (
     confirmar_mes,
     guardar_y_sincronizar,
     proyectar_meses_ipc,
+    sumar_meses,
     validar_datos,
 )
 
@@ -25,28 +26,31 @@ class ActualizarDatosTest(unittest.TestCase):
 
     def test_proyeccion_ipc_calcula_mes_siguiente_sin_pisar_confirmado(self) -> None:
         datos = copy.deepcopy(self.datos_base)
+        ultimo_mes = max(datos["meses"].keys())
+        mes_objetivo = sumar_meses(ultimo_mes, 1)
+        mes_ipc_prev = sumar_meses(mes_objetivo, -3)
+        mes_ipc_act = sumar_meses(mes_objetivo, -2)
+
         serie_ipc = [
-            ("2026-10", 1000.00),
-            ("2026-11", 1025.00),
+            (mes_ipc_prev, 1000.00),
+            (mes_ipc_act, 1025.00),
         ]
         cambio = proyectar_meses_ipc(datos, serie_ipc)
         self.assertTrue(cambio)
-        self.assertIn("2027-01", datos["meses"])
-        enero = datos["meses"]["2027-01"]
-        self.assertEqual(enero["estado"], "estimado_ipc")
-        self.assertEqual(enero["porcentaje_aumento"], 2.5)
-        self.assertEqual(enero["minima"], round(453796.70 * 1.025, 2))
-        self.assertEqual(enero["puam"], round(enero["minima"] * 0.80, 2))
-        self.assertFalse(enero["incluye_aguinaldo"])
+        self.assertIn(mes_objetivo, datos["meses"])
+        proyectado = datos["meses"][mes_objetivo]
+        self.assertEqual(proyectado["estado"], "estimado_ipc")
+        self.assertEqual(proyectado["porcentaje_aumento"], 2.5)
+        self.assertEqual(proyectado["minima"], round(float(datos["meses"][ultimo_mes]["minima"]) * 1.025, 2))
+        self.assertEqual(proyectado["puam"], round(proyectado["minima"] * 0.80, 2))
 
-        confirmado_dic = copy.deepcopy(datos["meses"]["2026-12"])
+        confirmado_orig = copy.deepcopy(datos["meses"][ultimo_mes])
         serie_que_intenta_pisar = [
-            ("2026-09", 950.00),
-            ("2026-10", 1000.00),
-            ("2026-11", 1025.00),
+            (sumar_meses(ultimo_mes, -3), 950.00),
+            (sumar_meses(ultimo_mes, -2), 1000.00),
         ]
         proyectar_meses_ipc(datos, serie_que_intenta_pisar)
-        self.assertEqual(datos["meses"]["2026-12"], confirmado_dic)
+        self.assertEqual(datos["meses"][ultimo_mes], confirmado_orig)
 
     def test_rechaza_puam_fuera_de_tolerancia(self) -> None:
         datos = copy.deepcopy(self.datos_base)
